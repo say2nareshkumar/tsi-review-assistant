@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Reply Assistant — The South Indian</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #E8731A;
+    --saffron-light: #FDF0E6;
+    --saffron-dark: #B85A0D;
+    --turmeric: #F5C842;
+    --deep: #1A1208;
+    --surface: #FEFCF8;
+    --card: #FFFFFF;
+    --muted: #8C7B6B;
+    --border: #EDE5D8;
+    --success: #2D7A4F;
+    --success-bg: #EBF5EF;
+    --error: #C0392B;
+    --error-bg: #FDEDED;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(26,18,8,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,18,8,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--deep);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: var(--deep);
+    color: white;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(232,115,26,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(245,200,66,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-inner { position: relative; z-index: 1; }
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: var(--saffron);
+    border-radius: 14px;
+    margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+  }
+
+  /* API Key Banner */
+  .api-banner {
+    background: var(--saffron-light);
+    border-bottom: 1px solid #F5D5BB;
+    padding: 12px 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .api-banner.connected {
+    background: var(--success-bg);
+    border-bottom-color: #B8DFC8;
+  }
+  .api-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+  .api-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: var(--deep);
+    outline: none;
+  }
+  .api-input:focus { border-color: var(--saffron); }
+  .api-save {
+    padding: 7px 16px;
+    background: var(--saffron);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .api-save:hover { background: var(--saffron-dark); }
+  .api-status { font-size: 12px; }
+  .api-status.ok { color: var(--success); }
+  .api-status.err { color: var(--error); }
+
+  /* Main layout */
+  .main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* Platform pills */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--muted);
+    background: white;
+    transition: all 0.15s;
+    user-select: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pill:hover { border-color: var(--saffron); color: var(--saffron); }
+  .pill.on { background: var(--saffron); border-color: var(--saffron); color: white; font-weight: 500; }
+
+  /* Stars */
+  .stars { display: flex; gap: 6px; margin-top: 4px; }
+  .star { font-size: 28px; cursor: pointer; color: #DDD; transition: color 0.1s; user-select: none; }
+  .star.on { color: var(--turmeric); }
+  .star-label { font-size: 12px; color: var(--muted); margin-left: 8px; align-self: center; }
+
+  /* Fields */
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--deep);
+    background: #FDFAF7;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    line-height: 1.6;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--saffron); background: white; }
+  textarea::placeholder { color: #C4B8AB; }
+
+  /* Generate button */
+  .gen-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--saffron);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+  }
+  .gen-btn:hover:not(:disabled) { background: var(--saffron-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .gen-btn:active:not(:disabled) { transform: translateY(0); }
+  .gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Output */
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .output-header {
+    background: var(--deep);
+    padding: 10px 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .output-header span { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
+  .output-header .platform-badge { font-size: 11px; background: rgba(232,115,26,0.3); color: #F5C842; padding: 3px 10px; border-radius: 10px; font-weight: 500; }
+  .output-body { padding: 1.25rem; }
+  .output-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--deep);
+    white-space: pre-wrap;
+  }
+  .output-actions { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .action-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    background: white;
+    color: var(--deep);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+  .action-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+  .action-btn.primary { background: var(--saffron); border-color: var(--saffron); color: white; }
+  .action-btn.primary:hover { background: var(--saffron-dark); border-color: var(--saffron-dark); color: white; }
+  .action-btn.copied { background: var(--success-bg); border-color: #B8DFC8; color: var(--success); }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: var(--error-bg);
+    border: 1px solid #F0B8B8;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--error);
+    margin-top: 1rem;
+    display: none;
+  }
+
+  /* Tips */
+  .tips {
+    background: var(--saffron-light);
+    border: 1px solid #F5D5BB;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+  }
+  .tips h4 { font-size: 12px; font-weight: 500; color: var(--saffron-dark); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tips ul { list-style: none; }
+  .tips li { font-size: 12px; color: var(--saffron-dark); padding: 2px 0; padding-left: 14px; position: relative; opacity: 0.85; }
+  .tips li::before { content: '→'; position: absolute; left: 0; }
+
+  /* History */
+  .history-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+  }
+  .history-item:hover { border-color: var(--saffron); }
+  .history-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .history-preview { font-size: 13px; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 2rem 1.5rem; font-size: 12px; color: var(--muted); }
+  .footer strong { color: var(--saffron); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .header h1 { font-size: 1.3rem; }
+    .card { padding: 1.25rem; }
+    .star { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-icon">🍛</div>
+    <h1>Review Reply Assistant</h1>
+    <p>The South Indian · Södra Förstadsgatan 84A, Malmö</p>
+  </div>
+</div>
+
+<!-- API Key Setup -->
+<div class="api-banner" id="apiBanner">
+  <span class="api-label">Anthropic API Key</span>
+  <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off" />
+  <button class="api-save" onclick="saveKey()">Connect</button>
+  <span class="api-status" id="apiStatus"></span>
+</div>
+
+<div class="main">
+
+  <!-- Platform -->
+  <div class="card">
+    <div class="section-title">Platform</div>
+    <div class="pills" id="platforms">
+      <div class="pill on" data-v="Google Maps">Google Maps</div>
+      <div class="pill" data-v="TripAdvisor">TripAdvisor</div>
+      <div class="pill" data-v="Foodora">Foodora</div>
+      <div class="pill" data-v="Facebook">Facebook</div>
+      <div class="pill" data-v="Instagram">Instagram</div>
+    </div>
+  </div>
+
+  <!-- Review Input -->
+  <div class="card">
+    <div class="section-title">Star Rating</div>
+    <div style="display:flex; align-items:center; margin-bottom: 1.25rem;">
+      <div class="stars" id="stars">
+        <span class="star on" data-v="1">★</span>
+        <span class="star on" data-v="2">★</span>
+        <span class="star on" data-v="3">★</span>
+        <span class="star on" data-v="4">★</span>
+        <span class="star on" data-v="5">★</span>
+      </div>
+      <span class="star-label" id="starLabel">5 stars — Excellent</span>
+    </div>
+
+    <div class="field">
+      <label>Customer Review</label>
+      <textarea id="reviewText" placeholder="Paste the customer's review here — in any language (Swedish, English, etc.)..."></textarea>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="card">
+    <div class="section-title">Reply Settings</div>
+    <div class="field">
+      <label>Reply Language</label>
+      <div class="pills" id="langs">
+        <div class="pill on" data-v="English">English</div>
+        <div class="pill" data-v="Swedish">Swedish</div>
+        <div class="pill" data-v="Both (English + Swedish)">Both languages</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tone</label>
+      <div class="pills" id="tones">
+        <div class="pill on" data-v="Warm and personal">Warm & personal</div>
+        <div class="pill" data-v="Professional and formal">Professional</div>
+        <div class="pill" data-v="Apologetic and recovery-focused">Apologetic</div>
+        <div class="pill" data-v="Enthusiastic and inviting">Enthusiastic</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate -->
+  <button class="gen-btn" id="genBtn" onclick="generate()">
+    Generate reply
+  </button>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <!-- Output -->
+  <div class="output-card" id="outputCard" style="margin-top: 1rem;">
+    <div class="output-header">
+      <span>Suggested reply</span>
+      <span class="platform-badge" id="outPlatform">Google Maps</span>
+    </div>
+    <div class="output-body">
+      <div class="output-text" id="outputText"></div>
+      <div class="output-actions">
+        <button class="action-btn primary" id="copyBtn" onclick="copyReply()">Copy reply</button>
+        <button class="action-btn" onclick="regenerate()">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div class="tips" style="margin-top: 1.25rem;">
+    <h4>Tips for best results</h4>
+    <ul>
+      <li>Paste the full review text including any specific dish or staff mentions</li>
+      <li>For Swedish reviews, still paste them as-is — AI understands and will reply in your chosen language</li>
+      <li>Negative reviews (1–3 stars): use "Apologetic" tone to show care and invite them back</li>
+      <li>Positive reviews: copy and post within 24 hours for best Google ranking effect</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="footer">
+  Built for <strong>The South Indian</strong> · Powered by Anthropic Claude AI
+</div>
+
+<script>
+// State
+let rating = 5, platform = 'Google Maps', lang = 'English', tone = 'Warm and personal';
+let apiKey = localStorage.getItem('tsi_api_key') || '';
+let lastReview = '';
+
+const starLabels = ['', '1 star — Poor', '2 stars — Below average', '3 stars — Average', '4 stars — Good', '5 stars — Excellent'];
+
+// Init API key UI
+window.addEventListener('load', () => {
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = apiKey;
+    showKeyStatus(true);
+  }
+});
+
+function saveKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    document.getElementById('apiStatus').textContent = 'Invalid key format';
+    document.getElementById('apiStatus').className = 'api-status err';
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('tsi_api_key', apiKey);
+  showKeyStatus(true);
+}
+
+function showKeyStatus(ok) {
+  const status = document.getElementById('apiStatus');
+  const banner = document.getElementById('apiBanner');
+  if (ok) {
+    status.textContent = 'Connected';
+    status.className = 'api-status ok';
+    banner.classList.add('connected');
+  }
+}
+
+// Pills
+function setupPills(containerId, callback) {
+  document.getElementById(containerId).querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.getElementById(containerId).querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
+      p.classList.add('on');
+      callback(p.dataset.v);
+    });
+  });
+}
+setupPills('platforms', v => { platform = v; });
+setupPills('langs', v => { lang = v; });
+setupPills('tones', v => { tone = v; });
+
+// Stars
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('click', () => {
+    rating = parseInt(s.dataset.v);
+    document.querySelectorAll('.star').forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= rating));
+    document.getElementById('starLabel').textContent = starLabels[rating];
+  });
+});
+
+// Generate
+async function generate() {
+  if (!apiKey) {
+    showError('Please enter your Anthropic API key above first.');
+    return;
+  }
+  const review = document.getElementById('reviewText').value.trim();
+  if (!review) {
+    showError('Please paste a customer review first.');
+    return;
+  }
+  lastReview = review;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+  document.getElementById('outputCard').style.display = 'none';
+  document.getElementById('errorMsg').style.display = 'none';
+
+  const prompt = `You are writing a reply on behalf of "The South Indian", an authentic South Indian restaurant at Södra Förstadsgatan 84A in Malmö, Sweden. The restaurant is owned by Naresh and serves genuine South Indian food — masala dosa, idli, biryani, Chettinad curry, sambar, rasam, and more.
+
+Customer left a ${rating}-star review on ${platform}.
+Customer review: "${review}"
+
+Write a reply in ${lang}. Tone: ${tone}.
+
+Rules:
+- Keep it concise (3–5 sentences), warm, genuine, human
+- Address specific things the customer mentioned (dish names, service, atmosphere)
+- If rating is 1–2 stars: sincerely apologize, acknowledge the specific issue, invite them back personally
+- If rating is 3 stars: thank them, acknowledge the mixed experience, mention what you're working on
+- If rating is 4–5 stars: thank warmly, reference a specific thing they loved, invite them to try another dish next time
+- Sign off as "— Naresh & The South Indian team, Malmö"
+- NEVER use generic phrases like "We value your feedback" or "Thank you for your review"
+- Sound like a real restaurant owner, not a corporate PR team
+- If "Both (English + Swedish)" requested: write English reply first, then blank line, then Swedish translation
+- Do NOT add any preamble or explanation — return ONLY the reply text`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `API error ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = data.content?.filter(b => b.type === 'text').map(b => b.text).join('') || '';
+
+    document.getElementById('outputText').textContent = text;
+    document.getElementById('outPlatform').textContent = platform;
+    document.getElementById('outputCard').style.display = 'block';
+    document.getElementById('copyBtn').textContent = 'Copy reply';
+    document.getElementById('copyBtn').className = 'action-btn primary';
+
+  } catch(e) {
+    showError('Error: ' + (e.message || 'Something went wrong. Check your API key and try again.'));
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Generate reply';
+}
+
+function regenerate() {
+  document.getElementById('reviewText').value = lastReview;
+  generate();
+}
+
+function copyReply() {
+  const text = document.getElementById('outputText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    btn.className = 'action-btn copied';
+    setTimeout(() => {
+      btn.textContent = 'Copy reply';
+      btn.className = 'action-btn primary';
+    }, 2500);
+  });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 6000);
+}
+</script>
+
+</body>
+</html>
